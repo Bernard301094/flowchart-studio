@@ -229,6 +229,7 @@ export const pt: Dictionary = {
   'palette.noResults': 'Nenhuma forma encontrada.',
   'palette.search': 'Buscar forma…',
   'palette.tip': 'Arraste para a tela ou toque em uma forma. Clique duplo para editar textos; Tab cria o próximo passo.',
+  'palette.tipTouch': 'Toque em uma forma para adicioná-la. Arraste a tela para se mover; para mover um elemento, toque nele primeiro e depois arraste.',
   'palette.title': 'Paleta de formas',
 
   'panel.code': 'Mermaid',

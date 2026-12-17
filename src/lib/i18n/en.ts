@@ -229,6 +229,7 @@ export const en: Dictionary = {
   'palette.noResults': 'No matching shapes.',
   'palette.search': 'Search shapes…',
   'palette.tip': 'Drag onto the canvas or tap a shape. Double-click to edit text; Tab creates the next step.',
+  'palette.tipTouch': 'Tap a shape to add it. Drag the canvas to look around; to move an element, tap it first and then drag it.',
   'palette.title': 'Shape palette',
 
   'panel.code': 'Mermaid',

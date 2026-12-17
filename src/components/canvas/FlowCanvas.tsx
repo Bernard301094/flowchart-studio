@@ -23,6 +23,7 @@ import { getNodeSize } from '@/lib/layout/nodeSize';
 import { DND_MIME, GRID_SIZE, isPaletteItem, useNodePlacement } from '@/hooks/useNodePlacement';
 import { updateCollabCursor } from '@/hooks/useCollaboration';
 import { useT } from '@/hooks/useT';
+import { useTouchDragNodes, useTouchTip } from '@/hooks/useTouchDrag';
 import { nodeTypes } from './nodes/ShapeNode';
 import { edgeTypes } from './edges/EditableEdge';
 import { HelperLines, RemoteCursors } from './CanvasOverlays';
@@ -52,6 +53,8 @@ const isValidConnection: IsValidConnection<FlowEdge> = (connection) => connectio
 
 export function FlowCanvas() {
   const nodes = useFlowStore((state) => state.nodes);
+  const displayNodes = useTouchDragNodes(nodes);
+  useTouchTip();
   const edges = useFlowStore((state) => state.edges);
   const theme = useFlowStore((state) => state.theme);
   const snapToGrid = useFlowStore((state) => state.snapToGrid);
@@ -208,7 +211,7 @@ export function FlowCanvas() {
   return (
     <div className="relative h-full w-full" onPointerMove={handlePointerMove} onPointerLeave={() => updateCollabCursor(null)}>
       <ReactFlow<FlowNode, FlowEdge>
-        nodes={nodes}
+        nodes={displayNodes}
         edges={renderedEdges}
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}

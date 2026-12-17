@@ -227,6 +227,7 @@ export const es = {
   'palette.noResults': 'Ninguna forma coincide.',
   'palette.search': 'Buscar forma…',
   'palette.tip': 'Arrastra al lienzo o pulsa una forma. Doble clic para editar textos; Tab crea el paso siguiente.',
+  'palette.tipTouch': 'Pulsa una forma para añadirla. Arrastra el lienzo para moverte; para mover un elemento, tócalo primero y luego arrástralo.',
   'palette.title': 'Paleta de formas',
 
   'panel.code': 'Mermaid',

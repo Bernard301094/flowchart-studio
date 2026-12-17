@@ -4,6 +4,7 @@ import { SHAPE_CATEGORIES, shapesByCategory, type ShapeCategory } from '@/lib/sh
 import { normalizeForSearch, type MessageKey } from '@/lib/i18n';
 import { DND_MIME, useNodePlacement, type PaletteItem } from '@/hooks/useNodePlacement';
 import { useT } from '@/hooks/useT';
+import { useCoarsePointer } from '@/hooks/useTouchDrag';
 import { ShapeIcon } from '@/components/canvas/ShapeIcon';
 
 const CATEGORY_KEYS: Record<ShapeCategory, MessageKey> = {
@@ -22,6 +23,7 @@ const CATEGORY_KEYS: Record<ShapeCategory, MessageKey> = {
 export function NodePalette() {
   const { placeAtViewportCenter } = useNodePlacement();
   const t = useT();
+  const coarse = useCoarsePointer();
   const [query, setQuery] = useState('');
   const [collapsed, setCollapsed] = useState<Set<ShapeCategory>>(() => new Set(['documents', 'control', 'annotations']));
   const grouped = useMemo(() => shapesByCategory(), []);
@@ -115,7 +117,7 @@ export function NodePalette() {
         )}
       </div>
       <div className="hidden border-t border-slate-200 p-2.5 text-[11px] leading-relaxed text-slate-500 md:block dark:border-slate-800 dark:text-slate-400">
-        {t('palette.tip')}
+        {t(coarse ? 'palette.tipTouch' : 'palette.tip')}
       </div>
     </aside>
   );
