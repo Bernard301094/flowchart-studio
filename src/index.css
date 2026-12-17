@@ -1,0 +1,376 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------- Tokens de color (claro / oscuro) ---------- */
+:root {
+  --fs-accent: #2563eb;
+  --fs-edge: #64748b;
+  --fs-node-text: #0f172a;
+  --fs-label-bg: #ffffff;
+  --fs-label-border: #e2e8f0;
+  --fs-group-bg: rgb(148 163 184 / 0.08);
+  --fs-group-border: #94a3b8;
+  --fs-lane-header: rgb(148 163 184 / 0.16);
+
+  --fs-green-bg: #dcfce7;
+  --fs-green-border: #16a34a;
+  --fs-blue-bg: #dbeafe;
+  --fs-blue-border: #2563eb;
+  --fs-amber-bg: #fef3c7;
+  --fs-amber-border: #d97706;
+  --fs-purple-bg: #f3e8ff;
+  --fs-purple-border: #9333ea;
+  --fs-teal-bg: #ccfbf1;
+  --fs-teal-border: #0f766e;
+  --fs-rose-bg: #ffe4e6;
+  --fs-rose-border: #e11d48;
+  --fs-slate-bg: #f1f5f9;
+  --fs-slate-border: #475569;
+  --fs-none-bg: transparent;
+  --fs-none-border: #64748b;
+
+  font-family:
+    Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.dark {
+  --fs-accent: #60a5fa;
+  --fs-edge: #94a3b8;
+  --fs-node-text: #f1f5f9;
+  --fs-label-bg: #0f172a;
+  --fs-label-border: #334155;
+  --fs-group-bg: rgb(148 163 184 / 0.06);
+  --fs-group-border: #64748b;
+  --fs-lane-header: rgb(148 163 184 / 0.12);
+
+  --fs-green-bg: #052e16;
+  --fs-green-border: #22c55e;
+  --fs-blue-bg: #172554;
+  --fs-blue-border: #3b82f6;
+  --fs-amber-bg: #451a03;
+  --fs-amber-border: #f59e0b;
+  --fs-purple-bg: #3b0764;
+  --fs-purple-border: #a855f7;
+  --fs-teal-bg: #042f2e;
+  --fs-teal-border: #2dd4bf;
+  --fs-rose-bg: #4c0519;
+  --fs-rose-border: #fb7185;
+  --fs-slate-bg: #1e293b;
+  --fs-slate-border: #94a3b8;
+  --fs-none-border: #94a3b8;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  overscroll-behavior: none;
+}
+
+/* ---------- Lienzo ---------- */
+.fs-canvas {
+  --xy-background-color: transparent;
+}
+
+.react-flow.dark {
+  --xy-background-color: #0b1120;
+  --xy-background-pattern-color: #1e293b;
+  --xy-minimap-background-color: #0f172a;
+  --xy-controls-button-background-color: #0f172a;
+  --xy-controls-button-background-color-hover: #1e293b;
+  --xy-controls-button-border-color: #1e293b;
+}
+
+.react-flow.light {
+  --xy-background-color: #f8fafc;
+  --xy-background-pattern-color: #cbd5e1;
+}
+
+.react-flow__controls {
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 0.12);
+}
+
+.react-flow__controls-button.fs-control-active svg {
+  fill: var(--fs-accent);
+}
+
+.react-flow__minimap {
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 0.12);
+}
+
+/* Los nodos personalizados no usan el marco por defecto de React Flow. */
+.react-flow__node {
+  border-radius: 0;
+}
+
+.fs-node {
+  color: var(--fs-node-text);
+}
+
+.fs-shape {
+  vector-effect: non-scaling-stroke;
+}
+.fs-tone-green { --tone-bg: var(--fs-green-bg); --tone-border: var(--fs-green-border); }
+.fs-tone-blue { --tone-bg: var(--fs-blue-bg); --tone-border: var(--fs-blue-border); }
+.fs-tone-amber { --tone-bg: var(--fs-amber-bg); --tone-border: var(--fs-amber-border); }
+.fs-tone-purple { --tone-bg: var(--fs-purple-bg); --tone-border: var(--fs-purple-border); }
+.fs-tone-teal { --tone-bg: var(--fs-teal-bg); --tone-border: var(--fs-teal-border); }
+.fs-tone-rose { --tone-bg: var(--fs-rose-bg); --tone-border: var(--fs-rose-border); }
+.fs-tone-slate { --tone-bg: var(--fs-slate-bg); --tone-border: var(--fs-slate-border); }
+.fs-tone-none { --tone-bg: transparent; --tone-border: var(--fs-none-border); }
+.fs-part-fill { fill: var(--tone-bg); stroke: var(--tone-border); }
+.fs-part-stroke { fill: var(--tone-border); stroke: var(--tone-border); }
+.fs-part-none { fill: none; stroke: var(--tone-border); }
+.fs-shape-id-text { stroke: transparent; }
+.fs-shape.is-selected:not(.fs-part-stroke) { stroke: var(--fs-accent); }
+.fs-shape-halo {
+  stroke: var(--fs-accent);
+  opacity: 0.25;
+}
+
+/* Grupos (subgraph) y carriles */
+.react-flow__node-group {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+}
+.fs-group {
+  position: relative;
+  border: 2px dashed var(--fs-group-border);
+  border-radius: 14px;
+  background: var(--fs-group-bg);
+}
+.fs-group-lane {
+  border-style: solid;
+  border-width: 1.5px;
+  border-radius: 6px;
+}
+.fs-group.is-selected {
+  border-color: var(--fs-accent);
+}
+.fs-group-title {
+  position: absolute;
+  top: 8px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  color: var(--fs-node-text);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+  cursor: text;
+}
+.fs-group-title-lane {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: auto;
+  width: 40px;
+  align-items: center;
+  justify-content: center;
+  border-right: 1.5px solid var(--fs-group-border);
+  background: var(--fs-lane-header);
+  border-radius: 5px 0 0 5px;
+}
+.fs-lane-text {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  max-height: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fs-resize-handle.react-flow__resize-control.handle {
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--fs-label-bg);
+  border-radius: 3px;
+  background: var(--fs-accent);
+}
+.fs-resize-line.react-flow__resize-control.line {
+  border-color: var(--fs-accent);
+}
+
+/* Puntos de conexión: visibles al pasar el ratón, al seleccionar o mientras se conecta. */
+.fs-handle.react-flow__handle {
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--fs-label-bg);
+  background: var(--fs-accent);
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.react-flow__node:hover .fs-handle,
+.react-flow__node.selected .fs-handle,
+.react-flow.connecting .fs-handle,
+.fs-handle.connectingto,
+.fs-handle.connectionindicator:hover {
+  opacity: 1;
+}
+@media (hover: none) {
+  .fs-handle.react-flow__handle {
+    width: 16px;
+    height: 16px;
+    opacity: 0.85;
+  }
+}
+
+/* Conexiones */
+.fs-edge {
+  stroke: var(--fs-edge);
+}
+.fs-edge.is-selected {
+  stroke: var(--fs-accent);
+}
+.react-flow__edge:hover .fs-edge:not(.is-selected) {
+  stroke: color-mix(in srgb, var(--fs-edge) 60%, var(--fs-accent));
+}
+
+.fs-edge-label {
+  display: inline-block;
+  max-width: 200px;
+  padding: 2px 8px;
+  border: 1px solid var(--fs-label-border);
+  border-radius: 6px;
+  background: var(--fs-label-bg);
+  color: var(--fs-node-text);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: pre-wrap;
+  text-align: center;
+  cursor: text;
+}
+.fs-edge-label.is-selected {
+  border-color: var(--fs-accent);
+}
+
+.fs-edge-toolbar {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--fs-label-border);
+  border-radius: 8px;
+  background: var(--fs-label-bg);
+  box-shadow: 0 2px 6px rgb(15 23 42 / 0.12);
+}
+.fs-edge-toolbar button {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 6px;
+  color: var(--fs-edge);
+}
+.fs-edge-toolbar button:hover {
+  background: color-mix(in srgb, var(--fs-accent) 14%, transparent);
+  color: var(--fs-accent);
+}
+
+.fs-edge-ghost {
+  stroke: var(--fs-accent);
+  stroke-width: 1.75;
+  stroke-dasharray: 5 4;
+}
+.fs-edge-end,
+.fs-waypoint,
+.fs-waypoint-add {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  cursor: grab;
+  touch-action: none;
+}
+.fs-edge-end {
+  border: 2px solid var(--fs-accent);
+  background: var(--fs-label-bg);
+}
+.fs-waypoint {
+  border: 2px solid var(--fs-label-bg);
+  background: var(--fs-accent);
+}
+.fs-waypoint-add {
+  width: 10px;
+  height: 10px;
+  border: 1.5px dashed var(--fs-accent);
+  background: var(--fs-label-bg);
+  opacity: 0.8;
+  cursor: copy;
+}
+@media (hover: none) {
+  .fs-edge-end,
+  .fs-waypoint {
+    width: 20px;
+    height: 20px;
+  }
+  .fs-waypoint-add {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/* Guías de alineación */
+.fs-helper-line {
+  background: #ec4899;
+}
+
+/* Miniaturas de plantillas */
+.fs-thumb .fs-shape {
+  vector-effect: none;
+}
+.fs-thumb-group {
+  fill: var(--fs-group-bg);
+  stroke: var(--fs-group-border);
+  stroke-width: 3;
+  stroke-dasharray: 10 8;
+}
+.fs-thumb-edge {
+  stroke: var(--fs-edge);
+  stroke-width: 3;
+}
+
+/* Edición en línea */
+.fs-inline-input {
+  display: block;
+  min-width: 7rem;
+  max-width: 260px;
+  field-sizing: content;
+  padding: 2px 6px;
+  border: 1.5px solid var(--fs-accent);
+  border-radius: 6px;
+  outline: none;
+  background: var(--fs-label-bg);
+  color: var(--fs-node-text);
+  font: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  text-align: center;
+  resize: none;
+  overflow: hidden;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--fs-accent) 20%, transparent);
+}
+
+/* Durante la exportación se ocultan los controles flotantes. */
+.fs-exporting .fs-no-export {
+  display: none;
+}
+
+/* ---------- Editor de código ---------- */
+.fs-code .cm-editor {
+  height: 100%;
+}
+.fs-code .cm-scroller {
+  font-family: ui-monospace, 'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace;
+  line-height: 1.6;
+}
+.fs-code .cm-lintRange-error {
+  background-image: none;
+  text-decoration: underline wavy #ef4444;
+  text-underline-offset: 3px;
+}

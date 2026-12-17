@@ -1,0 +1,53 @@
+{
+  "name": "flowchart-studio",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "build:single": "tsc --noEmit && vite build --mode single",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@codemirror/language": "6.13.1",
+    "@codemirror/lint": "6.9.8",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.3",
+    "@dagrejs/dagre": "1.1.8",
+    "@liveblocks/client": "3.25.2",
+    "@uiw/react-codemirror": "4.25.14",
+    "@xyflow/react": "12.12.1",
+    "html-to-image": "1.11.11",
+    "jspdf": "3.0.4",
+    "lucide-react": "0.525.0",
+    "lz-string": "1.5.0",
+    "mermaid": "11.17.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "3.25.76",
+    "zustand": "5.1.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "4.7.0",
+    "jsdom": "26.1.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.8.3",
+    "vite": "7.3.8",
+    "vite-plugin-singlefile": "2.3.4",
+    "vitest": "3.2.7"
+  },
+  "author": "Bernard De Freitas",
+  "description": "Editor visual de diagramas de flujo con sincronización bidireccional Mermaid",
+  "engines": {
+    "node": ">=20"
+  }
+}
