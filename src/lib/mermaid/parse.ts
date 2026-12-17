@@ -18,6 +18,8 @@ export interface ParsedGroup {
   label: string;
   parent: string | null;
   style?: NodeStyle;
+  /** `direction X` dentro del subgraph. */
+  direction?: Direction;
 }
 
 export interface ParsedEdge {
@@ -419,6 +421,8 @@ export function parseMermaid(code: string): ParsedGraph {
   };
 
   const nodes = new Map<string, ParsedNode & { classNames: string[] }>();
+  /** Nodos declarados con forma o texto (no solo mencionados en una conexión). */
+  const declaredNodes = new Set<string>();
   const groups = new Map<string, ParsedGroup>();
   const groupOrder: string[] = [];
   const edges: ParsedEdge[] = [];
@@ -439,6 +443,7 @@ export function parseMermaid(code: string): ParsedGraph {
       return;
     }
     const parent = currentGroup();
+    if (ref.shape || ref.label !== undefined) declaredNodes.add(ref.id);
     const existing = nodes.get(ref.id);
     if (existing) {
       if (ref.shape) existing.shape = ref.shape;
@@ -489,7 +494,11 @@ export function parseMermaid(code: string): ParsedGraph {
           autoGroupCounter += 1;
           return `subgraph_${autoGroupCounter}`;
         });
-        if (nodes.has(header.id)) throw new MermaidSyntaxError(msg('parse.groupIdTaken', { id: header.id }), lineNumber);
+        if (nodes.has(header.id)) {
+          // Una conexión puede nombrar el subgraph antes de declararlo: si solo se mencionó, es el grupo.
+          if (declaredNodes.has(header.id)) throw new MermaidSyntaxError(msg('parse.groupIdTaken', { id: header.id }), lineNumber);
+          nodes.delete(header.id);
+        }
         if (!groups.has(header.id)) {
           groups.set(header.id, { id: header.id, label: header.label, parent: currentGroup() });
           groupOrder.push(header.id);
@@ -502,9 +511,12 @@ export function parseMermaid(code: string): ParsedGraph {
         groupStack.pop();
         continue;
       }
-      if (/^direction\s+\w+$/.test(statement)) {
-        if (groupStack.length === 0) throw new MermaidSyntaxError(msg('parse.directionOutside'), lineNumber);
-        warn(msg('warn.subgraphDirection'));
+      const directionMatch = /^direction\s+(\w+)$/.exec(statement);
+      if (directionMatch) {
+        const groupId = currentGroup();
+        const group = groupId ? groups.get(groupId) : undefined;
+        if (!group) throw new MermaidSyntaxError(msg('parse.directionOutside'), lineNumber);
+        group.direction = normalizeDirection(directionMatch[1]);
         continue;
       }
 
@@ -548,10 +560,6 @@ export function parseMermaid(code: string): ParsedGraph {
       new StatementParser(statement, lineNumber, warn).parse(
         (ref) => registerNode(ref, lineNumber),
         (from, to, link) => {
-          if (groups.has(from) || groups.has(to)) {
-            warn(msg('warn.edgeToGroup', { line: lineNumber }));
-            return;
-          }
           edges.push({ source: from, target: to, label: link.label, stroke: link.stroke, arrow: link.arrow });
         },
       );

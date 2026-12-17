@@ -29,6 +29,7 @@ const nodeSchema = z.object({
     label: z.string(),
     style: styleSchema,
     variant: z.enum(['group', 'lane']).optional(),
+    direction: directionSchema.optional(),
   }),
 });
 
@@ -84,6 +85,7 @@ export function toPlainDocument(doc: FlowDocument): PlainDocument {
         label: node.data.label,
         ...(node.data.style && Object.keys(node.data.style).length > 0 ? { style: node.data.style } : {}),
         ...(node.type === 'group' ? { variant: node.data.variant ?? 'group' } : {}),
+        ...(node.type === 'group' && node.data.direction ? { direction: node.data.direction } : {}),
       },
     })),
     edges: doc.edges.map((edge) => {
@@ -131,14 +133,14 @@ export function fromPlainDocument(plain: PlainDocument): DocumentValidation {
         label: node.data.label,
         ...(node.data.style ? { style: node.data.style } : {}),
         ...(node.type === 'group' ? { variant: node.data.variant ?? 'group' } : {}),
+        ...(node.type === 'group' && node.data.direction ? { direction: node.data.direction } : {}),
       },
     });
   }
   const edgeIds = new Set<string>();
   const edges: FlowEdge[] = [];
-  const groupIds = new Set(nodes.filter((node) => node.type === 'group').map((node) => node.id));
   for (const edge of plain.edges) {
-    if (!seen.has(edge.source) || !seen.has(edge.target) || edge.source === edge.target || groupIds.has(edge.source) || groupIds.has(edge.target)) {
+    if (!seen.has(edge.source) || !seen.has(edge.target) || edge.source === edge.target) {
       warnings.push(msg('warn.brokenEdge', { id: edge.id }));
       continue;
     }

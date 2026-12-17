@@ -28,7 +28,7 @@ import {
   type ThemeMode,
 } from '@/types/flow';
 import { nextEdgeId, nextGroupId, nextNodeId, randomId } from '@/lib/ids';
-import { layoutNodes } from '@/lib/layout/dagre';
+import { applyBoxes, computeLayout, layoutNodes, type LaidOutBox } from '@/lib/layout/dagre';
 import { estimateNodeSize, getNodeSize, GROUP_MIN_SIZE } from '@/lib/layout/nodeSize';
 import { absolutePosition, byId, descendantIds, fitGroupsToChildren, GROUP_PADDING, LANE_PADDING, orderByParent } from '@/lib/groups';
 import { documentSchema, fromPlainDocument, toPlainDocument, type PlainDocument } from '@/lib/schema';
@@ -127,6 +127,8 @@ export interface FlowState extends FlowDocument {
   setNodeShape: (ids: readonly string[], shape: ShapeId) => void;
   updateNodeStyle: (ids: readonly string[], patch: Partial<NodeStyle> | null) => void;
   setGroupVariant: (id: string, variant: GroupVariant) => void;
+  /** Dirección propia del contenido del grupo; null = hereda la del diagrama. Recoloca el interior. */
+  setGroupDirection: (id: string, direction: Direction | null) => void;
   updateEdgeData: (id: string, patch: Partial<FlowEdgeData>, coalesceKey?: string) => void;
   reconnectEdge: (id: string, end: 'source' | 'target', nodeId: string) => void;
   reverseEdge: (id: string) => void;
@@ -306,7 +308,7 @@ export const useFlowStore = create<FlowState>()(
         const { nodes } = get();
         const source = nodes.find((node) => node.id === connection.source);
         const target = nodes.find((node) => node.id === connection.target);
-        if (!source || !target || source.id === target.id || source.type === 'group' || target.type === 'group') return;
+        if (!source || !target || source.id === target.id) return;
         set((state) => {
           const edge: FlowEdge = {
             id: nextEdgeId(state.edges, source.id, target.id),
@@ -492,6 +494,8 @@ export const useFlowStore = create<FlowState>()(
                   : node,
               ),
           ),
+          // Las conexiones al propio grupo desaparecen con él.
+          edges: current.edges.filter((edge) => edge.source !== groupId && edge.target !== groupId),
           ...CANVAS_CHANGE,
         }));
       },
@@ -577,6 +581,46 @@ export const useFlowStore = create<FlowState>()(
         }));
       },
 
+      setGroupDirection: (id, direction) => {
+        const state = get();
+        const group = state.nodes.find((node) => node.id === id && node.type === 'group');
+        if (!group || (group.data.direction ?? null) === direction) return;
+        const nodes = state.nodes.map((node) => {
+          if (node.id !== id) return node;
+          const data = { ...node.data };
+          if (direction) data.direction = direction;
+          else delete data.direction;
+          return { ...node, data };
+        });
+        // Recoloca solo el contenido del grupo, manteniendo el grupo donde está.
+        const inside = descendantIds(id, nodes);
+        const boxes = computeLayout(nodes, state.edges, state.direction);
+        const groupBox = boxes.get(id);
+        const lookup = byId(nodes);
+        const anchor = absolutePosition(group, lookup);
+        const shifted = new Map<string, LaidOutBox>();
+        if (groupBox) {
+          for (const childId of inside) {
+            const box = boxes.get(childId);
+            if (box) shifted.set(childId, { ...box, x: box.x - groupBox.x + anchor.x, y: box.y - groupBox.y + anchor.y });
+          }
+        }
+        const insideIds = new Set(inside);
+        const laidOut = applyBoxes(nodes, shifted, insideIds).map((node) =>
+          node.id === id && groupBox ? { ...node, width: Math.round(groupBox.width), height: Math.round(groupBox.height) } : node,
+        );
+        set((current) => ({
+          ...pushHistory(current),
+          nodes: fitGroupsToChildren(laidOut),
+          edges: current.edges.map((edge) =>
+            edge.data?.waypoints && (insideIds.has(edge.source) || insideIds.has(edge.target))
+              ? { ...edge, data: { ...edge.data, waypoints: undefined } }
+              : edge,
+          ),
+          ...CANVAS_CHANGE,
+        }));
+      },
+
       updateEdgeData: (id, patch, coalesceKey) => {
         const edge = get().edges.find((candidate) => candidate.id === id);
         if (!edge) return;
@@ -602,7 +646,7 @@ export const useFlowStore = create<FlowState>()(
         const state = get();
         const edge = state.edges.find((candidate) => candidate.id === id);
         const node = state.nodes.find((candidate) => candidate.id === nodeId);
-        if (!edge || !node || node.type === 'group') return;
+        if (!edge || !node) return;
         const source = end === 'source' ? nodeId : edge.source;
         const target = end === 'target' ? nodeId : edge.target;
         if (source === target || (source === edge.source && target === edge.target)) return;

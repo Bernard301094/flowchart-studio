@@ -43,9 +43,17 @@ export function mergeParsedGraph(parsed: ParsedGraph, current: FlowDocument): Me
     const variant = parsed.layout ? (lanes.has(group.id) ? 'lane' : 'group') : existing?.data.variant ?? 'group';
     if (existing && existing.type === 'group' && existing.parentId === parentId) {
       const unchanged =
-        existing.data.label === group.label && existing.data.variant === variant && sameStyle(existing.data.style, group.style);
+        existing.data.label === group.label &&
+        existing.data.variant === variant &&
+        existing.data.direction === group.direction &&
+        sameStyle(existing.data.style, group.style);
       if (unchanged) return existing;
-      return { ...existing, data: { ...existing.data, label: group.label, variant, style: group.style } };
+      const data = { ...existing.data, label: group.label, variant };
+      if (group.style) data.style = group.style;
+      else delete data.style;
+      if (group.direction) data.direction = group.direction;
+      else delete data.direction;
+      return { ...existing, data };
     }
     const metaPosition = parsed.layout?.nodes[group.id];
     const metaSize = parsed.layout?.sizes[group.id];
@@ -57,7 +65,12 @@ export function mergeParsedGraph(parsed: ParsedGraph, current: FlowDocument): Me
       position: metaPosition ? { x: metaPosition[0], y: metaPosition[1] } : { x: 0, y: 0 },
       width: metaSize?.[0] ?? GROUP_MIN_SIZE.width,
       height: metaSize?.[1] ?? GROUP_MIN_SIZE.height,
-      data: { label: group.label, variant, ...(group.style ? { style: group.style } : {}) },
+      data: {
+        label: group.label,
+        variant,
+        ...(group.style ? { style: group.style } : {}),
+        ...(group.direction ? { direction: group.direction } : {}),
+      },
     };
   });
 

@@ -1,4 +1,4 @@
-import { DEFAULT_EDGE_DATA, type FlowDocument, type FlowEdge, type FlowEdgeData, type FlowNode, type NodeStyle } from '@/types/flow';
+import { DEFAULT_EDGE_DATA, DIRECTIONS, type Direction, type FlowDocument, type FlowEdge, type FlowEdgeData, type FlowNode, type NodeStyle } from '@/types/flow';
 import { getShape, isShapeId, type ShapeId } from '@/lib/shapes/registry';
 import { getNodeSize } from '@/lib/layout/nodeSize';
 import { nextEdgeId, nextGroupId, nextNodeId } from '@/lib/ids';
@@ -104,8 +104,9 @@ export function exportDrawio(doc: FlowDocument, name: string): string {
       const style = lane
         ? 'swimlane;horizontal=0;startSize=32;html=1;fsGroup=lane;'
         : 'rounded=1;arcSize=4;dashed=1;fillColor=none;verticalAlign=top;align=left;spacingLeft=10;container=1;collapsible=0;html=1;fsGroup=group;';
+      const directionKey = node.data.direction ? `fsDirection=${node.data.direction};` : '';
       cells.push(
-        `<mxCell id="${cellId(node.id)}" value="${escapeXml(htmlLabel(node.data.label))}" style="${escapeXml(style + styleSuffix(node.data.style))}" vertex="1" parent="${parent}"><mxGeometry x="${x}" y="${y}" width="${Math.round(node.width ?? 240)}" height="${Math.round(node.height ?? 160)}" as="geometry"/></mxCell>`,
+        `<mxCell id="${cellId(node.id)}" value="${escapeXml(htmlLabel(node.data.label))}" style="${escapeXml(style + directionKey + styleSuffix(node.data.style))}" vertex="1" parent="${parent}"><mxGeometry x="${x}" y="${y}" width="${Math.round(node.width ?? 240)}" height="${Math.round(node.height ?? 160)}" as="geometry"/></mxCell>`,
       );
       continue;
     }
@@ -272,7 +273,16 @@ export async function importDrawio(xml: string): Promise<DrawioImport> {
     const data = { label: labelFromValue(cell.getAttribute('value') ?? '', htmlDoc), ...(Object.keys(style).length ? { style } : {}) };
     if (isGroup) {
       const lane = base.has('swimlane') || values.get('fsGroup') === 'lane';
-      nodes.push({ id, type: 'group', position: { x, y }, width: width ?? 240, height: height ?? 160, data: { ...data, variant: lane ? 'lane' : 'group' } });
+      const rawDirection = values.get('fsDirection');
+      const direction = rawDirection && (DIRECTIONS as readonly string[]).includes(rawDirection) ? (rawDirection as Direction) : undefined;
+      nodes.push({
+        id,
+        type: 'group',
+        position: { x, y },
+        width: width ?? 240,
+        height: height ?? 160,
+        data: { ...data, variant: lane ? 'lane' : 'group', ...(direction ? { direction } : {}) },
+      });
     } else {
       nodes.push({ id, type: shape ?? 'process', position: { x, y }, data });
     }
@@ -294,9 +304,7 @@ export async function importDrawio(xml: string): Promise<DrawioImport> {
     if (cell.getAttribute('edge') !== '1') continue;
     const source = idMap.get(cell.getAttribute('source') ?? '');
     const target = idMap.get(cell.getAttribute('target') ?? '');
-    const sourceNode = nodes.find((node) => node.id === source);
-    const targetNode = nodes.find((node) => node.id === target);
-    if (!source || !target || source === target || sourceNode?.type === 'group' || targetNode?.type === 'group') {
+    if (!source || !target || source === target) {
       dangling += 1;
       continue;
     }

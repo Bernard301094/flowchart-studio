@@ -9,7 +9,7 @@ import { EditableText } from '@/components/ui/EditableText';
 import { ShapeBackground } from './ShapeBackground';
 import { GroupNode } from './GroupNode';
 
-const HANDLES: readonly { id: string; position: Position }[] = [
+export const HANDLES: readonly { id: string; position: Position }[] = [
   { id: 't', position: Position.Top },
   { id: 'r', position: Position.Right },
   { id: 'b', position: Position.Bottom },

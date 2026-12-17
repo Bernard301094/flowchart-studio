@@ -1,9 +1,10 @@
 import { memo } from 'react';
-import { NodeResizer, type NodeProps } from '@xyflow/react';
+import { Handle, NodeResizer, type NodeProps } from '@xyflow/react';
 import type { FlowNode } from '@/types/flow';
 import { useFlowStore } from '@/store/flowStore';
 import { useT } from '@/hooks/useT';
 import { EditableText } from '@/components/ui/EditableText';
+import { HANDLES } from './ShapeNode';
 
 /**
  * Grupo (subgraph de Mermaid). Variante "group": recuadro discontinuo con título arriba.
@@ -66,6 +67,10 @@ export const GroupNode = memo(function GroupNode({ id, data, selected }: NodePro
           {lane && !editing ? <span className="fs-lane-text">{title}</span> : title}
         </div>
       </div>
+      {/* Asas para conectar el grupo entero (Mermaid admite conexiones a un subgraph). */}
+      {HANDLES.map((handle) => (
+        <Handle key={handle.id} id={handle.id} type="source" position={handle.position} className="fs-handle" />
+      ))}
     </>
   );
 });

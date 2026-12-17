@@ -65,6 +65,7 @@ export function serializeToMermaid(doc: FlowDocument, options: SerializeOptions 
       if (style) styleLines.push(`    style ${mermaidId} ${style}`);
       if (node.type === 'group') {
         lines.push(`${indent}subgraph ${mermaidId} [${formatLabel(node.data.label)}]`);
+        if (node.data.direction) lines.push(`${indent}    direction ${node.data.direction}`);
         emit(node.id, depth + 1);
         lines.push(`${indent}end`);
         const width = node.width ?? node.measured?.width;
@@ -78,13 +79,12 @@ export function serializeToMermaid(doc: FlowDocument, options: SerializeOptions 
   };
   emit(null, 1);
 
-  const isGroup = new Set(doc.nodes.filter((node) => node.type === 'group').map((node) => node.id));
   const occurrences = new Map<string, number>();
   let edgeIndex = 0;
   for (const edge of doc.edges) {
     const source = idMap.get(edge.source);
     const target = idMap.get(edge.target);
-    if (!source || !target || isGroup.has(edge.source) || isGroup.has(edge.target)) continue;
+    if (!source || !target) continue;
     const data = { ...DEFAULT_EDGE_DATA, ...edge.data };
     const pair = `${source}->${target}`;
     const occurrence = occurrences.get(pair) ?? 0;

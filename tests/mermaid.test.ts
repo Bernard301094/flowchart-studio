@@ -192,7 +192,7 @@ describe('parseMermaid', () => {
   it('warns about constructs it cannot represent', () => {
     const parsed = parseMermaid('flowchart TD\nsubgraph G\ndirection LR\nA --> B\nend\nA --> G\nA e1@--> B\nA --o B\nA <--> B\nclick A callback');
     expect(parsed.warnings.map((w) => w.key).sort()).toEqual(
-      ['warn.arrowEnding', 'warn.bidirectional', 'warn.clickIgnored', 'warn.edgeId', 'warn.edgeToGroup', 'warn.subgraphDirection'].sort(),
+      ['warn.arrowEnding', 'warn.bidirectional', 'warn.clickIgnored', 'warn.edgeId'].sort(),
     );
   });
 

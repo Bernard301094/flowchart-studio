@@ -19,6 +19,8 @@ export type FlowNodeData = {
   style?: NodeStyle;
   /** Solo para nodos de tipo grupo. */
   variant?: GroupVariant;
+  /** Solo grupos: dirección propia del contenido (`direction LR` dentro del subgraph). Sin valor, hereda la del diagrama. */
+  direction?: Direction;
 };
 
 /** Tipo de nodo de React Flow: una forma del catálogo o un grupo (subgraph). */

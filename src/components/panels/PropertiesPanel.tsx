@@ -22,6 +22,8 @@ import { ShapeIcon } from '@/components/canvas/ShapeIcon';
 import { ColorField } from '@/components/ui/ColorField';
 import { inputClass } from '@/components/ui/Modal';
 
+
+const GROUP_DIRECTIONS = ['inherit', ...DIRECTIONS] as const;
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="space-y-2">
@@ -175,6 +177,7 @@ function NodeProperties({ node }: { node: FlowNode }) {
   const updateNodeLabel = useFlowStore((state) => state.updateNodeLabel);
   const setNodeShape = useFlowStore((state) => state.setNodeShape);
   const setGroupVariant = useFlowStore((state) => state.setGroupVariant);
+  const setGroupDirection = useFlowStore((state) => state.setGroupDirection);
   const ungroup = useFlowStore((state) => state.ungroup);
   const deleteElements = useFlowStore((state) => state.deleteElements);
   const mermaidId = useFlowStore((state) => buildIdMap(state.nodes.map((candidate) => candidate.id)).get(node.id));
@@ -189,6 +192,17 @@ function NodeProperties({ node }: { node: FlowNode }) {
       {isGroup ? (
         <Section title={t('group.variant')}>
           <Segmented options={['group', 'lane'] as const} value={node.data.variant ?? 'group'} label={(variant) => t(`group.${variant}` as MessageKey)} onChange={(variant) => setGroupVariant(node.id, variant)} />
+        </Section>
+      ) : null}
+      {isGroup ? (
+        <Section title={t('group.direction')}>
+          <Segmented
+            options={GROUP_DIRECTIONS}
+            value={node.data.direction ?? 'inherit'}
+            label={(value) => (value === 'inherit' ? t('group.directionInherit') : t(`direction.${value}` as MessageKey))}
+            onChange={(value) => setGroupDirection(node.id, value === 'inherit' ? null : value)}
+          />
+          <p className="text-xs text-slate-400 dark:text-slate-500">{t('group.directionHint')}</p>
         </Section>
       ) : (
         <Section title={t('props.shape')}>

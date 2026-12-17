@@ -77,6 +77,8 @@ export function getEdgeEndpoints(
 ): EdgeEndpoints {
   const source = withInset(rectOf(sourceNode), sourceNode);
   const target = withInset(rectOf(targetNode), targetNode);
+  const nested = nestedEndpoints(source, target, offset);
+  if (nested) return nested;
   const dx = target.x + target.width / 2 - (source.x + source.width / 2);
   const dy = target.y + target.height / 2 - (source.y + source.height / 2);
   const gapX = Math.abs(dx) - (source.width + target.width) / 2;
@@ -120,6 +122,47 @@ export function getEdgeEndpoints(
     targetY: end.y,
     sourcePosition,
     targetPosition,
+  };
+}
+
+const OPPOSITE: Record<Position, Position> = {
+  [Position.Top]: Position.Bottom,
+  [Position.Bottom]: Position.Top,
+  [Position.Left]: Position.Right,
+  [Position.Right]: Position.Left,
+};
+
+const containsRect = (outer: Rect, inner: Rect) =>
+  inner.x >= outer.x && inner.y >= outer.y && inner.x + inner.width <= outer.x + outer.width && inner.y + inner.height <= outer.y + outer.height;
+
+/**
+ * Conexión entre un nodo y el grupo que lo contiene: sale por el lado del nodo más cercano al borde
+ * del grupo y termina en ese borde.
+ */
+function nestedEndpoints(source: Rect, target: Rect, offset: number): EdgeEndpoints | null {
+  const sourceInside = containsRect(target, source);
+  if (!sourceInside && !containsRect(source, target)) return null;
+  const inner = sourceInside ? source : target;
+  const outer = sourceInside ? target : source;
+  const candidates: [Position, number][] = [
+    [Position.Top, inner.y - outer.y],
+    [Position.Bottom, outer.y + outer.height - (inner.y + inner.height)],
+    [Position.Left, inner.x - outer.x],
+    [Position.Right, outer.x + outer.width - (inner.x + inner.width)],
+  ];
+  const [side] = candidates.reduce((best, candidate) => (candidate[1] < best[1] ? candidate : best));
+  const innerPoint = anchor(inner, side, offset);
+  const outerPoint = isVertical(side)
+    ? { x: innerPoint.x, y: side === Position.Top ? outer.y : outer.y + outer.height }
+    : { x: side === Position.Left ? outer.x : outer.x + outer.width, y: innerPoint.y };
+  const [start, end] = sourceInside ? [innerPoint, outerPoint] : [outerPoint, innerPoint];
+  return {
+    sourceX: start.x,
+    sourceY: start.y,
+    targetX: end.x,
+    targetY: end.y,
+    sourcePosition: sourceInside ? side : OPPOSITE[side],
+    targetPosition: sourceInside ? OPPOSITE[side] : side,
   };
 }
 

@@ -24,7 +24,7 @@ Para los E2E en local: `npx playwright install chromium` (o `CHROME_PATH=/ruta/a
 | Área | Qué incluye |
 | --- | --- |
 | Formas | Las 45 de Mermaid 11 en 6 categorías con buscador (proceso, decisión, base de datos, documento, varios documentos, espera, entrada manual, límite de bucle, bifurcación, intercalar, resumen, comentarios…), sintaxis clásica o `@{ shape: … }` |
-| Contenedores | Grupos y carriles (swimlanes) redimensionables, anidables, que equivalen a `subgraph`. Se entra y se sale de ellos arrastrando, y existen *Agrupar* (Ctrl+G) y *Desagrupar* (Ctrl+Mayús+G) |
+| Contenedores | Grupos y carriles (swimlanes) redimensionables, anidables, que equivalen a `subgraph`. Se entra y se sale de ellos arrastrando, y existen *Agrupar* (Ctrl+G) y *Desagrupar* (Ctrl+Mayús+G). Admiten conexiones al grupo entero y una dirección propia del contenido (`direction LR` dentro del `subgraph`) |
 | Edición | Copiar, cortar, pegar, duplicar y seleccionar todo; guías magnéticas; alinear y distribuir; Tab crea el paso siguiente ya conectado; Enter/F2 edita; Alt+flechas navega entre nodos; menú contextual (clic derecho o pulsación larga); búsqueda (Ctrl+F); paleta de comandos (Ctrl+K) |
 | Estilos | Relleno, borde, color y tamaño de texto por nodo o selección; color de las conexiones. Se guardan en Mermaid como `style`/`linkStyle` (también se importan `classDef`, `class` y `:::`) |
 | Conexiones | Cuatro trazados, tres estilos de línea, con o sin flecha. Se reconectan arrastrando un extremo, admiten puntos intermedios arrastrables y se pueden invertir |
@@ -57,7 +57,7 @@ src/
 ├─ lib/
 │  ├─ shapes/registry.ts   Catálogo de las 45 formas: geometría SVG, nombres y alias de Mermaid, categorías
 │  ├─ mermaid/             parse · serialize · merge · analyze · runtime · syntax · text · language
-│  ├─ layout/              dagre compuesto (grupos como clusters, carriles alineados en bandas)
+│  ├─ layout/              dagre jerárquico (grupos como clusters, grupos con dirección propia como cajas, carriles en bandas)
 │  ├─ groups.ts            Orden padre→hijo, posiciones absolutas, ajuste de grupos
 │  ├─ export/              Imagen/PDF, descargas (incluida la capacidad de descargas de Claude), draw.io
 │  ├─ collab/diff.ts       Instantáneas y diferencias por elemento para la colaboración
@@ -74,7 +74,7 @@ e2e/                       Playwright: flujos completos en escritorio y móvil
 ### Conversión lienzo ↔ Mermaid
 
 - **Fuente única de verdad:** el store. El código es una proyección del documento, salvo mientras se edita.
-- **Lienzo → código:** se usan las formas clásicas cuando existen (`[ ]`, `( )`, `([ ])`, `{ }`, `[/ /]`, `[( )]`, `[[ ]]`, `{{ }}`, `> ]`, `(( ))`, `((( )))`, `[\ \]`, `[/ \]`, `[\ /]`) y `id@{ shape: …, label: "…" }` para el resto. Los grupos se escriben como `subgraph`, los estilos como `style`/`linkStyle`, y las posiciones, tamaños, carriles, trazados y puntos intermedios en `%% @layout {…}`.
+- **Lienzo → código:** se usan las formas clásicas cuando existen (`[ ]`, `( )`, `([ ])`, `{ }`, `[/ /]`, `[( )]`, `[[ ]]`, `{{ }}`, `> ]`, `(( ))`, `((( )))`, `[\ \]`, `[/ \]`, `[\ /]`) y `id@{ shape: …, label: "…" }` para el resto. Los grupos se escriben como `subgraph` (con `direction` si tienen dirección propia), las conexiones a un grupo como `A --> GRUPO`, los estilos como `style`/`linkStyle`, y las posiciones, tamaños, carriles, trazados y puntos intermedios en `%% @layout {…}`.
 - **Código → lienzo:** validación en dos capas (Mermaid oficial y parser propio con mensajes traducidos) y fusión que conserva posiciones e ids. Los nodos nuevos se colocan con dagre, alineados con los existentes.
 - **Sin bucles:** cada cambio lleva su origen (`canvas`, `code` o `remote`), y el editor nunca se sobrescribe si tiene cambios sin aplicar.
 
